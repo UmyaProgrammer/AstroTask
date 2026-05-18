@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}AstroTask — Lost in Space{% endblock %}
+{% block screen_label %}404{% endblock %}
+
+{% block content %}
+<main class="not-found">
+  <div>
+    <div class="lost-astro" aria-hidden="true"></div>
+    <p class="nfx">404</p>
+    <h1>Lost in deep space</h1>
+    <p>That coordinate isn't on any known star chart. The page may have warped to another galaxy, or never existed in this dimension.</p>
+    <div class="d-flex justify-content-center gap-2">
+      <a class="btn-astro" href="{{ url_for('main.dashboard') }}">Return to mission log</a>
+      <a class="btn-ghost" href="{{ url_for('main.login') }}">Back to launchpad</a>
+    </div>
+    <p class="mono faint mt-4" style="font-size: 0.78rem; letter-spacing: 0.18em;">SECTOR · UNKNOWN · SIGNAL · LOST</p>
+  </div>
+</main>
+{% endblock %}

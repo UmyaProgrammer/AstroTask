@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}AstroTask — Login{% endblock %}
+{% block screen_label %}Login{% endblock %}
+
+{% block content %}
+<main class="auth-shell">
+  <section class="glass glass-glow-cyan auth-card" data-screen-label="Login Form">
+    <div class="brand-row">
+      <div class="brand-glyph"></div>
+      <span class="brand-wordmark">AstroTask</span>
+    </div>
+    <h1>Welcome back, traveler</h1>
+    <p class="subtitle">Sign in to resume your mission log.</p>
+
+    <!-- BACKEND HOOK: POST /api/login
+         Body: { identifier: string (username or email), password: string, remember: bool }
+         Success 200: { user: { username, email, joined } } + session cookie set
+         Failure 401: { error: "Invalid credentials" }  (generic — never reveal which field was wrong) -->
+    <form id="login-form" autocomplete="on" novalidate>
+      <div class="form-row mb-3">
+        <label class="field-label" for="login-id">Email or callsign</label>
+        <input class="astro-input" type="text" id="login-id" placeholder="vega@astrotask.io" required />
+      </div>
+      <div class="form-row mb-2">
+        <label class="field-label" for="login-pw">Password</label>
+        <input class="astro-input" type="password" id="login-pw" placeholder="••••••••" required minlength="6" />
+      </div>
+
+      <div class="d-flex justify-content-between align-items-center mt-3 mb-4">
+        <label class="form-check-astro">
+          <input type="checkbox" id="remember" checked /> Remember me
+        </label>
+        <a class="btn-link-astro" href="{{ url_for('main.change_password') }}">Forgot?</a>
+      </div>
+
+      <button type="submit" class="btn-astro w-100">Engage</button>
+    </form>
+
+    <div class="auth-divider">or</div>
+
+    <a href="{{ url_for('main.register') }}" class="btn-ghost w-100" style="display:flex;">Create new pilot account</a>
+
+    <p class="auth-foot">By signing in you accept the laws of orbital mechanics.</p>
+  </section>
+</main>
+{% endblock %}
+
+{% block page_scripts %}
+<script>
+  // Step 2 wiring: POST /api/login. Server returns 200 + sets session
+  // cookie on success, or 401 with a generic error on failure.
+  // The mock from Step 0 is preserved at the bottom in a comment for
+  // reference / offline testing.
+  document.getElementById("login-form").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    const identifier = document.getElementById("login-id").value.trim();
+    const password = document.getElementById("login-pw").value;
+    const remember = document.getElementById("remember").checked;
+
+    // Client-side sanity check ONLY — server re-validates.
+    if (!identifier || password.length < 6) {
+      AT.toast("Check your credentials, captain.", "error");
+      return;
+    }
+
+    try {
+      // We intentionally do NOT let AT.api auto-redirect on 401 here —
+      // a 401 on the login route means "wrong credentials", and we want
+      // to show that as a toast on the same page, not bounce to /login.
+      await AT.api(AT.URL.API_LOGIN, {
+        method: "POST",
+        body: { identifier, password, remember },
+        redirectOn401: false
+      });
+      AT.toast("Trajectory locked — entering dashboard");
+      setTimeout(() => { location.href = AT.URL.DASHBOARD_PAGE; }, 600);
+    } catch (err) {
+      // The server returns a GENERIC error — don't reveal which field
+      // was wrong. Show whatever the server sent verbatim.
+      AT.toast(err.message || "Invalid credentials.", "error");
+    }
+  });
+
+  /* MOCK / offline-only (kept for reference):
+  document.getElementById("login-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    const id = document.getElementById("login-id").value.trim();
+    const pw = document.getElementById("login-pw").value;
+    if (!id || pw.length < 6) return AT.toast("Check your credentials.", "error");
+    const username = id.includes("@") ? id.split("@")[0] : id;
+    window.AT_USER = { username, email: id.includes("@") ? id : id + "@astrotask.io", joined: "Today" };
+    AT.toast("Mock login");
+    setTimeout(() => location.href = AT.URL.DASHBOARD_PAGE, 400);
+  });
+  */
+</script>
+{% endblock %}

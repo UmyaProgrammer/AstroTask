@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}AstroTask — Register{% endblock %}
+{% block screen_label %}Register{% endblock %}
+
+{% block head_extra %}
+<style>
+  .strength { display:flex; gap:6px; margin-top:8px; }
+  .strength .bar { flex:1; height:4px; border-radius:2px; background: rgba(232,234,246,0.1); transition: background 0.2s; }
+  .strength .bar.on-1 { background: var(--priority-red); }
+  .strength .bar.on-2 { background: var(--priority-yellow); }
+  .strength .bar.on-3 { background: var(--glow-cyan); }
+  .strength .bar.on-4 { background: var(--nebula-pink); }
+  .strength-label { font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--starlight-faint); margin-top: 6px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<main class="auth-shell">
+  <section class="glass glass-glow-pink auth-card" data-screen-label="Register Form">
+    <div class="brand-row">
+      <div class="brand-glyph"></div>
+      <span class="brand-wordmark">AstroTask</span>
+    </div>
+    <h1>Begin your mission</h1>
+    <p class="subtitle">Forge a new pilot identity for the AstroTask fleet.</p>
+
+    <!-- BACKEND HOOK: POST /api/register
+         Body: { username: string, email: string, password: string, confirm_password: string }
+         Success 201: { user: { username, email, joined } } + session cookie set (auto-login)
+         Failure 400: { error: "...", field?: "username" | "email" | "password" }
+         Failure 409: { error: "Username already taken" } or { error: "Email already registered" }
+         NOTE: server MUST re-validate everything below, never trust client-side checks alone. -->
+    <form id="register-form" autocomplete="on" novalidate>
+      <div class="form-row mb-3">
+        <label class="field-label" for="r-user">Callsign</label>
+        <input class="astro-input" type="text" id="r-user" placeholder="cmdr.vega" minlength="3" required />
+      </div>
+      <div class="form-row mb-3">
+        <label class="field-label" for="r-email">Email</label>
+        <input class="astro-input" type="email" id="r-email" placeholder="vega@astrotask.io" required />
+      </div>
+      <div class="row-2">
+        <div class="form-row">
+          <label class="field-label" for="r-pw">Password</label>
+          <input class="astro-input" type="password" id="r-pw" placeholder="••••••••" minlength="8" required />
+        </div>
+        <div class="form-row">
+          <label class="field-label" for="r-pw2">Confirm</label>
+          <input class="astro-input" type="password" id="r-pw2" placeholder="••••••••" minlength="8" required />
+        </div>
+      </div>
+      <div class="strength" aria-hidden="true">
+        <div class="bar" data-s="1"></div>
+        <div class="bar" data-s="2"></div>
+        <div class="bar" data-s="3"></div>
+        <div class="bar" data-s="4"></div>
+      </div>
+      <div class="strength-label" id="strength-label">Strength: —</div>
+
+      <button type="submit" class="btn-astro w-100 mt-4">Launch account</button>
+    </form>
+
+    <p class="auth-foot">Already aboard? <a class="btn-link-astro" href="{{ url_for('main.login') }}">Return to login</a></p>
+  </section>
+</main>
+{% endblock %}
+
+{% block page_scripts %}
+<script>
+  // Password strength meter — pure UI, stays inline.
+  const pw = document.getElementById("r-pw");
+  const bars = document.querySelectorAll(".strength .bar");
+  const label = document.getElementById("strength-label");
+  const names = ["—", "Fragile", "Stable", "Strong", "Galactic"];
+  pw.addEventListener("input", () => {
+    const s = AT.passwordStrength(pw.value);
+    bars.forEach((b, i) => {
+      b.className = "bar" + (i < s ? " on-" + s : "");
+    });
+    label.textContent = "Strength: " + names[s];
+  });
+
+  // Step 2 wiring: POST /api/register. Server creates the user, hashes
+  // the password, sets a session cookie (auto-login), and returns 201.
+  // Client-side validation here is UX only — the server MUST re-check.
+  document.getElementById("register-form").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    const username = document.getElementById("r-user").value.trim();
+    const email = document.getElementById("r-email").value.trim();
+    const password = document.getElementById("r-pw").value;
+    const confirm_password = document.getElementById("r-pw2").value;
+
+    if (username.length < 3) return AT.toast("Callsign too short.", "error");
+    if (!AT.validateEmail(email)) return AT.toast("That email coordinate is malformed.", "error");
+    if (password.length < 8) return AT.toast("Password must be 8+ characters.", "error");
+    if (password !== confirm_password) return AT.toast("Passwords don't match.", "error");
+
+    try {
+      await AT.api(AT.URL.API_REGISTER, {
+        method: "POST",
+        body: { username, email, password, confirm_password },
+        redirectOn401: false
+      });
+      AT.toast("Pilot registered — preparing dashboard");
+      setTimeout(() => { location.href = AT.URL.DASHBOARD_PAGE; }, 700);
+    } catch (err) {
+      // Server sends specific errors here (e.g. "Username already taken")
+      // — these are safe to surface because they're not credential-leak risks.
+      AT.toast(err.message || "Registration failed.", "error");
+    }
+  });
+
+  /* MOCK / offline-only (kept for reference):
+  // document.getElementById("register-form").addEventListener("submit", e => {
+  //   e.preventDefault(); window.AT_USER = { username: "...", email: "..." };
+  //   location.href = AT.URL.DASHBOARD_PAGE;
+  // });
+  */
+</script>
+{% endblock %}

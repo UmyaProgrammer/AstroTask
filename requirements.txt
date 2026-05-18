@@ -1,0 +1,32 @@
+# AstroTask backend dependencies
+#
+# Install with:  pip install -r requirements.txt
+# Recommended: do this inside a virtualenv (python -m venv .venv).
+
+# --- Core web framework ---
+Flask>=3.0,<4.0
+# Werkzeug is a transitive dependency of Flask, BUT we use it directly
+# (generate_password_hash / check_password_hash). Pinning ensures the API
+# we rely on doesn't shift under us.
+Werkzeug>=3.0,<4.0
+
+# --- Environment / config ---
+# Loads .env into os.environ during development. In production you'd set
+# env vars in your process manager (systemd, docker, etc.) — but the lib
+# is tiny and won't hurt.
+python-dotenv>=1.0
+
+# --- MySQL driver ---
+# TODO (Step 4): pick ONE based on the tradeoffs discussed in Step 4.
+#   - mysql-connector-python  (official Oracle driver, pure Python)
+#   - PyMySQL                 (pure Python, slightly nicer API)
+#   - mysqlclient             (C bindings, fast, harder to install on Win)
+#   - SQLAlchemy + driver     (ORM — hides SQL, slower to learn)
+# Uncomment your choice and pin a version range.
+PyMySQL>=1.1,<2.0
+# mysql-connector-python>=8.3,<9.0
+
+# --- Optional (decide in Step 5) ---
+# Flask-WTF>=1.2     # if you choose the framework path for CSRF
+# Flask-Login>=0.6   # if you'd rather NOT roll @login_required yourself
+#                    # (recommended: do NOT add, hand-roll for learning)

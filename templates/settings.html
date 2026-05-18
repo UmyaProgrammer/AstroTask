@@ -1,0 +1,249 @@
+{% extends "base.html" %}
+
+{% block title %}AstroTask — Profile{% endblock %}
+{% block screen_label %}Settings{% endblock %}
+
+{% block nav %}
+<nav class="astro-nav" data-astro-nav></nav>
+{% endblock %}
+
+{% block content %}
+<main class="dash-wrap">
+  <header class="dash-header">
+    <div class="dash-title-block">
+      <h1>Pilot profile</h1>
+      <div class="sub"><span class="dot"></span> Personal coordinates &amp; ship preferences</div>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('main.change_password') }}" class="btn-ghost">Change password</a>
+      <!-- BACKEND HOOK: POST /api/logout
+           Server must invalidate the session record, not just clear the cookie. -->
+      <button class="btn-ghost btn-danger-ghost" id="logout-btn">Log out</button>
+    </div>
+  </header>
+
+  <div class="settings-grid">
+
+    <!-- Profile card -->
+    <aside class="glass profile-card glass-glow-pink" data-screen-label="Profile Summary">
+      <div class="big-avatar" aria-hidden="true"></div>
+      <p class="uname" id="p-uname">Cmdr. Vega</p>
+      <div class="role">Mission Commander</div>
+      <div class="profile-stats">
+        <div class="s"><div class="n" id="p-active">0</div><div class="l">Active</div></div>
+        <div class="s"><div class="n" id="p-done">0</div><div class="l">Completed</div></div>
+        <div class="s"><div class="n" id="p-streak">7</div><div class="l">Streak</div></div>
+      </div>
+    </aside>
+
+    <div>
+      <!-- BACKEND HOOK: PATCH /api/profile
+           Body: { username?: string, email?: string, timezone?: string, language?: string }
+           Server re-validates uniqueness on username/email changes. -->
+      <section class="glass settings-section" data-screen-label="Account Details">
+        <h2>Account</h2>
+        <form id="profile-form">
+          <div class="row-2">
+            <div class="form-row">
+              <label class="field-label" for="s-name">Callsign</label>
+              <input class="astro-input" id="s-name" type="text" />
+            </div>
+            <div class="form-row">
+              <label class="field-label" for="s-email">Email</label>
+              <input class="astro-input" id="s-email" type="email" />
+            </div>
+          </div>
+          <div class="row-2 mt-3">
+            <div class="form-row">
+              <label class="field-label" for="s-tz">Time zone</label>
+              <select id="s-tz" class="astro-select">
+                <option>UTC · Galactic Standard</option>
+                <option>America / Los Angeles</option>
+                <option>America / New York</option>
+                <option>Europe / London</option>
+                <option>Asia / Tokyo</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label class="field-label" for="s-lang">Language</label>
+              <select id="s-lang" class="astro-select">
+                <option>English</option>
+                <option>Español</option>
+                <option>Français</option>
+                <option>日本語</option>
+              </select>
+            </div>
+          </div>
+          <div class="mt-4 d-flex justify-content-end">
+            <button class="btn-astro" type="submit">Save changes</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Theme — pure client-side prefs; no backend hook needed unless you persist them -->
+      <section class="glass settings-section" data-screen-label="Theme">
+        <h2>Visual theme</h2>
+        <div class="toggle-row">
+          <div class="label">
+            <div class="t">Animated starfield</div>
+            <div class="d">Subtle twinkling stars and shooting comets across the background.</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="pref-starfield" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="toggle-row">
+          <div class="label">
+            <div class="t">Glow effects</div>
+            <div class="d">Add neon glow to buttons, cards, and task auras.</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="pref-glow" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="toggle-row">
+          <div class="label">
+            <div class="t">Motion</div>
+            <div class="d">Enable burn-out, warp-in and other task animations.</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="pref-motion" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="mt-3">
+          <div class="field-label mb-2">Accent palette</div>
+          <div class="theme-row">
+            <button class="theme-swatch active" data-theme="nebula" type="button" style="background: linear-gradient(135deg, #64ffda 0%, #ff6ec7 100%);">
+              <span class="label">Nebula</span>
+            </button>
+            <button class="theme-swatch" data-theme="aurora" type="button" style="background: linear-gradient(135deg, #6ab0ff 0%, #64ffda 100%);">
+              <span class="label">Aurora</span>
+            </button>
+            <button class="theme-swatch" data-theme="solar" type="button" style="background: linear-gradient(135deg, #ffd24a 0%, #ff5566 100%);">
+              <span class="label">Solar</span>
+            </button>
+            <button class="theme-swatch" data-theme="void" type="button" style="background: linear-gradient(135deg, #1a1a40 0%, #6b6f99 100%);">
+              <span class="label">Void</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Notifications — client-side prefs for now -->
+      <section class="glass settings-section" data-screen-label="Notifications">
+        <h2>Notifications</h2>
+        <div class="toggle-row">
+          <div class="label">
+            <div class="t">Mission reminders</div>
+            <div class="d">Get a pulse when a task launch window approaches.</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="pref-remind" checked /><span class="slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="label">
+            <div class="t">Daily mission digest</div>
+            <div class="d">A summary of orbital activity at 0800 GMT.</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="pref-digest" /><span class="slider"></span></label>
+        </div>
+      </section>
+
+      <!-- BACKEND HOOK: DELETE /api/tasks  (bulk-delete all tasks for the user) -->
+      <section class="glass settings-section" data-screen-label="Danger Zone" style="border: 1px solid rgba(255,85,102,0.25);">
+        <h2 style="color: var(--priority-red);">Danger zone</h2>
+        <div class="toggle-row" style="border-bottom: 0;">
+          <div class="label">
+            <div class="t">Wipe mission log</div>
+            <div class="d">Permanently remove every task in your local universe.</div>
+          </div>
+          <button class="btn-ghost btn-danger-ghost" id="wipe-btn">Erase orbit</button>
+        </div>
+      </section>
+    </div>
+
+  </div>
+</main>
+{% endblock %}
+
+{% block page_scripts %}
+<script>
+  AT.renderNav("settings");
+
+  // Populate from server-injected user
+  const u = AT.getUser();
+  document.getElementById("p-uname").textContent = u.username;
+  document.getElementById("s-name").value = u.username;
+  document.getElementById("s-email").value = u.email;
+
+  // Pull live task counts for profile mini-stats.
+  // BACKEND HOOK: GET /api/tasks
+  (async function loadCounts() {
+    try {
+      const data = await AT.api(AT.URL.API_TASKS);
+      const tasks = Array.isArray(data) ? data : (data && data.tasks) || [];
+      document.getElementById("p-active").textContent = tasks.filter(t => !t.done).length;
+      document.getElementById("p-done").textContent = tasks.filter(t => t.done).length;
+    } catch (e) {
+      // Counts are non-critical — fail silently. A 401 already redirected.
+    }
+  })();
+
+  // BACKEND HOOK: PATCH /api/profile
+  document.getElementById("profile-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const username = document.getElementById("s-name").value.trim();
+    const email = document.getElementById("s-email").value.trim();
+    const timezone = document.getElementById("s-tz").value;
+    const language = document.getElementById("s-lang").value;
+    if (!username) return AT.toast("Callsign required.", "error");
+    if (!AT.validateEmail(email)) return AT.toast("Email coordinates malformed.", "error");
+    try {
+      const data = await AT.api(AT.URL.API_PROFILE, {
+        method: "PATCH",
+        body: { username, email, timezone, language }
+      });
+      const updated = (data && data.user) || data || { username, email };
+      // Keep client-side reference in sync with what the server stored.
+      window.AT_USER = Object.assign({}, window.AT_USER, updated);
+      document.getElementById("p-uname").textContent = window.AT_USER.username;
+      AT.toast("Profile updated.");
+    } catch (err) {
+      AT.toast(err.message || "Could not save profile.", "error");
+    }
+  });
+
+  // Theme swatch — pure UI, no backend call.
+  document.querySelectorAll(".theme-swatch").forEach(sw => {
+    sw.addEventListener("click", () => {
+      document.querySelectorAll(".theme-swatch").forEach(s => s.classList.remove("active"));
+      sw.classList.add("active");
+      AT.toast("Accent palette set: " + sw.dataset.theme);
+    });
+  });
+
+  // Starfield toggle — pure UI.
+  document.getElementById("pref-starfield").addEventListener("change", (e) => {
+    document.getElementById("starfield").style.display = e.target.checked ? "block" : "none";
+  });
+
+  // BACKEND HOOK: DELETE /api/tasks  (wipe ALL tasks for the user)
+  document.getElementById("wipe-btn").addEventListener("click", async () => {
+    if (!confirm("Wipe every mission from your local orbit? This cannot be undone.")) return;
+    try {
+      await AT.api(AT.URL.API_TASKS, { method: "DELETE" });
+      document.getElementById("p-active").textContent = "0";
+      document.getElementById("p-done").textContent = "0";
+      AT.toast("Orbit cleared.");
+    } catch (err) {
+      AT.toast(err.message || "Could not wipe tasks.", "error");
+    }
+  });
+
+  // AT.logout (in script.js) now POSTs /api/logout, then redirects.
+  document.getElementById("logout-btn").addEventListener("click", AT.logout);
+</script>
+{% endblock %}

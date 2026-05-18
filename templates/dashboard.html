@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}AstroTask — Mission Log{% endblock %}
+{% block screen_label %}Dashboard{% endblock %}
+
+{% block nav %}
+<nav class="astro-nav" data-astro-nav></nav>
+{% endblock %}
+
+{% block content %}
+<main class="dash-wrap">
+
+  <header class="dash-header">
+    <div class="dash-title-block">
+      <h1>Mission Log</h1>
+      <div class="sub"><span class="dot"></span> <span id="greeting">Greetings, Commander.</span> Your galaxy is waiting.</div>
+    </div>
+    <div class="stat-strip" id="stat-strip"></div>
+  </header>
+
+  <!-- BACKEND HOOK: POST /api/tasks  (create task)
+       Body: { title: string, desc?: string, due?: string (YYYY-MM-DD), prio: "low"|"med"|"high" }
+       Success 201: { task: <task object incl. id, created_at, done:false> }
+       Failure 401: not logged in  (frontend should redirect to login)
+       Failure 400: validation error -->
+  <section class="glass compose-card glass-glow-cyan" aria-label="Add new task">
+    <form id="compose-form" class="compose-grid" autocomplete="off">
+      <div class="form-row">
+        <label class="field-label" for="t-title">New mission</label>
+        <input class="astro-input" id="t-title" type="text" placeholder="What's the next mission?" required maxlength="120" />
+      </div>
+      <div class="form-row">
+        <label class="field-label" for="t-due">Launch window</label>
+        <input class="astro-input" id="t-due" type="date" />
+      </div>
+      <div class="form-row">
+        <label class="field-label" for="t-prio">Class</label>
+        <select id="t-prio" class="astro-select">
+          <option value="low">Blue Supergiant · Low</option>
+          <option value="med" selected>Yellow Dwarf · Med</option>
+          <option value="high">Red Giant · High</option>
+        </select>
+      </div>
+      <div class="form-row col-add">
+        <label class="field-label" style="visibility:hidden">Add</label>
+        <button type="submit" class="btn-astro" style="height:50px;">+ Launch</button>
+      </div>
+      <div class="form-row" style="grid-column: 1 / -1;">
+        <label class="field-label" for="t-desc">Mission brief <span class="faint" style="text-transform:none;letter-spacing:0;">(optional)</span></label>
+        <textarea class="astro-textarea" id="t-desc" rows="2" placeholder="Detail the trajectory, payload, crew assignments…" maxlength="280"></textarea>
+      </div>
+    </form>
+  </section>
+
+  <!-- Filter + list toolbar -->
+  <div class="list-toolbar">
+    <div class="filter-bar" role="tablist">
+      <button class="filter-btn active" data-filter="all" role="tab">All <span class="count" data-count="all">0</span></button>
+      <button class="filter-btn" data-filter="active" role="tab">Active <span class="count" data-count="active">0</span></button>
+      <button class="filter-btn" data-filter="completed" role="tab">Completed <span class="count" data-count="completed">0</span></button>
+    </div>
+    <div class="d-flex gap-2 align-items-center">
+      <!-- BACKEND HOOK: DELETE /api/tasks?done=true  (bulk-delete all completed for this user) -->
+      <button class="btn-ghost btn-danger-ghost" id="clear-completed" title="Burn out completed tasks">Burn completed</button>
+    </div>
+  </div>
+
+  <!-- BACKEND HOOK: GET /api/tasks  (list tasks for logged-in user — server filters by user_id)
+       BACKEND HOOK: PATCH /api/tasks/<id>  (toggle done, edit fields)
+       BACKEND HOOK: DELETE /api/tasks/<id>  (delete one task)
+       All wired up inside dashboard.js -->
+  <ul id="task-list" class="task-list" aria-live="polite"></ul>
+
+  <!-- Empty -->
+  <section id="empty-state" class="glass empty-state" style="display:none; margin-top: 14px;">
+    <div class="planet" aria-hidden="true"></div>
+    <h2>Your galaxy is empty</h2>
+    <p>No missions in orbit. Add your first task above and watch the stars align. 🚀</p>
+  </section>
+
+</main>
+{% endblock %}
+
+{% block modals %}
+<!-- Edit modal -->
+<div class="modal fade" id="editModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content glass" style="background: var(--glass-bg-strong); color: var(--starlight); border: 1px solid var(--glass-border);">
+      <div class="modal-header" style="border-color: var(--glass-border);">
+        <h5 class="modal-title" style="font-family: var(--font-display); letter-spacing: 0.08em;">Edit mission</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="edit-form">
+          <input type="hidden" id="e-id" />
+          <div class="form-row mb-3">
+            <label class="field-label" for="e-title">Title</label>
+            <input class="astro-input" id="e-title" type="text" required maxlength="120" />
+          </div>
+          <div class="form-row mb-3">
+            <label class="field-label" for="e-desc">Brief</label>
+            <textarea class="astro-textarea" id="e-desc" rows="3" maxlength="280"></textarea>
+          </div>
+          <div class="row-2">
+            <div class="form-row">
+              <label class="field-label" for="e-due">Launch window</label>
+              <input class="astro-input" id="e-due" type="date" />
+            </div>
+            <div class="form-row">
+              <label class="field-label" for="e-prio">Class</label>
+              <select id="e-prio" class="astro-select">
+                <option value="low">Blue Supergiant · Low</option>
+                <option value="med">Yellow Dwarf · Med</option>
+                <option value="high">Red Giant · High</option>
+              </select>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer" style="border-color: var(--glass-border);">
+        <button class="btn-ghost" data-bs-dismiss="modal" type="button">Cancel</button>
+        <button class="btn-astro" id="save-edit" type="button">Save changes</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block page_scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

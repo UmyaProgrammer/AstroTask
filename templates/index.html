@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}AstroTask — Mission control for your to-dos{% endblock %}
+{% block screen_label %}Landing{% endblock %}
+
+{% block head_extra %}
+<style>
+  .landing { min-height: 100vh; display: grid; place-items: center; padding: 60px 20px; }
+  .landing-inner { max-width: 880px; text-align: center; }
+  .eyebrow {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--glass-border);
+    background: rgba(255,255,255,0.03);
+    font-family: var(--font-display);
+    font-size: 0.72rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--glow-cyan);
+    margin-bottom: 22px;
+  }
+  .landing h1 {
+    font-size: clamp(2.4rem, 6vw, 4rem);
+    line-height: 1.05;
+    letter-spacing: 0.02em;
+    margin: 0 0 18px;
+  }
+  .landing h1 .accent {
+    background: linear-gradient(90deg, var(--glow-cyan), var(--nebula-pink));
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .landing p.lede {
+    font-size: 1.05rem; color: var(--starlight-dim); max-width: 580px; margin: 0 auto 32px;
+  }
+  .cta-row { display: inline-flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .nav-shim {
+    position: absolute; top: 0; left: 0; right: 0;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 22px 28px;
+    z-index: 5;
+  }
+  .nav-shim .links { display:flex; gap: 6px; }
+  .nav-shim .links a {
+    font-family: var(--font-display); font-size: 0.74rem;
+    letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--starlight-dim);
+    padding: 8px 14px; border-radius: 10px;
+    text-decoration: none;
+  }
+  .nav-shim .links a:hover { color: var(--glow-cyan); background: var(--glow-cyan-soft); }
+
+  .feature-row {
+    margin-top: 56px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    text-align: left;
+  }
+  @media (max-width: 800px) { .feature-row { grid-template-columns: 1fr; } }
+  .feature { padding: 22px; }
+  .feature .ico {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #fff, var(--glow-cyan) 40%, var(--cosmic-purple) 100%);
+    box-shadow: 0 0 16px -2px var(--glow-cyan);
+    margin-bottom: 14px;
+  }
+  .feature.b .ico { background: radial-gradient(circle at 30% 30%, #fff, var(--nebula-pink) 40%, var(--cosmic-purple) 100%); box-shadow: 0 0 16px -2px var(--nebula-pink); }
+  .feature.c .ico { background: radial-gradient(circle at 30% 30%, #fff, #ffd24a 40%, var(--cosmic-purple) 100%); box-shadow: 0 0 16px -2px #ffd24a; }
+  .feature h3 { font-size: 0.78rem; letter-spacing: 0.16em; margin: 0 0 6px; color: var(--starlight); }
+  .feature p { color: var(--starlight-dim); font-size: 0.9rem; margin: 0; }
+</style>
+{% endblock %}
+
+{% block content %}
+<nav class="nav-shim">
+  <a href="{{ url_for('main.index') }}" class="navbar-brand text-decoration-none d-inline-flex align-items-center gap-2">
+    <div class="brand-glyph"></div>
+    <span class="brand-wordmark">AstroTask</span>
+  </a>
+  <div class="links">
+    <a href="{{ url_for('main.login') }}">Login</a>
+    <a href="{{ url_for('main.register') }}">Register</a>
+  </div>
+</nav>
+
+<main class="landing">
+  <div class="landing-inner">
+    <span class="eyebrow">Mission control · v1.0</span>
+    <h1>To-dos for <span class="accent">cosmic operators</span>.</h1>
+    <p class="lede">AstroTask organizes your missions like a fleet — priorities as stars, deadlines as launch windows, and completed tasks burning out in a soft pink flash.</p>
+
+    <div class="cta-row">
+      <a href="{{ url_for('main.register') }}" class="btn-astro">Create account</a>
+      <a href="{{ url_for('main.login') }}" class="btn-ghost">Sign in</a>
+    </div>
+
+    <section class="feature-row">
+      <article class="glass feature">
+        <div class="ico"></div>
+        <h3>Stellar priorities</h3>
+        <p>Tag each task as a Blue Supergiant, Yellow Dwarf, or Red Giant — class shows as a colored aura.</p>
+      </article>
+      <article class="glass feature b">
+        <div class="ico"></div>
+        <h3>Launch windows</h3>
+        <p>Due dates that warn when a mission slips past its orbit. Filter by Active, Completed, or All.</p>
+      </article>
+      <article class="glass feature c">
+        <div class="ico"></div>
+        <h3>Always in orbit</h3>
+        <p>Your log persists in local storage. Refresh, return tomorrow — every mission is exactly where you left it.</p>
+      </article>
+    </section>
+  </div>
+</main>
+{% endblock %}
